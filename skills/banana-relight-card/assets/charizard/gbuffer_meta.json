@@ -1,0 +1,54 @@
+{
+  "input": "/Volumes/workspace/ai/闪卡/banana-relight-card/assets/charizard/sheet_2x2.png",
+  "outputDir": "/Volumes/workspace/ai/闪卡/banana-relight-card/assets/charizard",
+  "sourceSize": {
+    "width": 1360,
+    "height": 2040
+  },
+  "quadrantSize": {
+    "width": 680,
+    "height": 1020
+  },
+  "trimmed": {
+    "outer": {
+      "left": 0,
+      "top": 0,
+      "right": 0,
+      "bottom": 0
+    },
+    "gutter": {
+      "x": 0,
+      "y": 0
+    }
+  },
+  "alignment": {
+    "depth": {
+      "dx": 0,
+      "dy": 0,
+      "applied": false
+    },
+    "normal": {
+      "dx": 0,
+      "dy": 0,
+      "applied": false
+    },
+    "mask": {
+      "dx": 0,
+      "dy": 0,
+      "applied": false
+    }
+  },
+  "normalCalibration": {
+    "flippedX": false,
+    "flippedY": false,
+    "corrX": 1632.25,
+    "corrY": 1795.63
+  },
+  "smoothingParams": {
+    "dilate": 3,
+    "smooth": 5,
+    "bevel": 4,
+    "maskBoost": 0.14,
+    "detail": 0.12
+  }
+}
