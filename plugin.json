@@ -1,0 +1,18 @@
+{
+  "name": "relight-card-studio",
+  "displayName": "Relight Card Studio",
+  "version": "1.0.0",
+  "author": {
+    "name": "fourlinkgit",
+    "url": "https://github.com/fourlinkgit"
+  },
+  "homepage": "https://github.com/fourlinkgit/relight-card-studio",
+  "repository": "https://github.com/fourlinkgit/relight-card-studio",
+  "description": "End-to-end 3D holographic trading card toolkit: generate pixel-aligned 2x2 G-Buffers, calibrate with lossless high-res albedo grafting, build custom double-sided WebGL studios, and export standalone offline HTML cards.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "用这两张图片（正面 + 卡背）为我制作一张裸眼 3D 全息闪卡并在浏览器预览",
+    "启动 banana-relight-card 本地 3D 物理打光台 Demo 让我体验",
+    "帮我把这张角色插画升级为支持 360° 翻转的离线单文件 3D 闪卡"
+  ]
+}

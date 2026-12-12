@@ -1,0 +1,11 @@
+.DS_Store
+node_modules/
+assets/*/_verify_alignment.png
+assets/*/albedo.png
+assets/*/depth_raw.png
+assets/*/depth_smooth.png
+assets/*/normal.png
+assets/*/mask.png
+assets/charizard/sheet_2x2.png
+assets/gengar/sheet_2x2.png
+assets/pikachu/sheet_2x2.png

@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{TITLE}} — 3D 物理打光全息闪卡</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --brand-color: {{RIM_COLOR}};
+        --bg-deep: #050914;
+        --surface: rgba(11, 18, 34, 0.78);
+        --surface-strong: rgba(12, 21, 40, 0.92);
+        --border: rgba(130, 195, 255, 0.2);
+        --text-main: #edf5ff;
+        --text-muted: #93acc9;
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body {
+        margin: 0;
+        min-height: 100%;
+        background:
+          radial-gradient(circle at 22% 18%, rgba(56, 175, 255, 0.16), transparent 44%),
+          radial-gradient(circle at 78% 76%, rgba(255, 107, 61, 0.11), transparent 42%),
+          radial-gradient(circle at 50% 45%, #0c1730 0%, #050914 70%);
+        color: var(--text-main);
+        font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+        accent-color: var(--brand-color);
+        overflow-x: hidden;
+      }
+
+      @supports not (accent-color: #3ce8ff) {
+        input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; }
+        input[type="range"]::-webkit-slider-runnable-track {
+          width: 100%; height: 6px; border-radius: 999px;
+          background: linear-gradient(to right, var(--brand-color) var(--progress, 50%), rgba(255, 255, 255, 0.18) var(--progress, 50%));
+        }
+        input[type="range"]::-webkit-slider-thumb {
+          -webkit-appearance: none; appearance: none; width: 14px; height: 14px; border-radius: 50%;
+          background: var(--brand-color); margin-top: -4px; cursor: pointer;
+        }
+        input[type="range"]::-moz-range-track { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); }
+        input[type="range"]::-moz-range-progress { height: 6px; border-radius: 999px; background: var(--brand-color); }
+        input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border: none; border-radius: 50%; background: var(--brand-color); cursor: pointer; }
+      }
+
+      .app-shell { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 20px 20px 24px; gap: 16px; }
+      .top-bar { width: 100%; max-width: 1180px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; z-index: 5; }
+      .brand { display: flex; flex-direction: column; gap: 4px; }
+      .brand-kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--brand-color); }
+      .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--brand-color); box-shadow: 0 0 12px var(--brand-color); }
+      .brand h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: 0.06em; }
+      .brand p { margin: 0; font-size: 12px; color: var(--text-muted); }
+      .top-actions { display: flex; align-items: center; gap: 10px; }
+      .stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; width: 100%; }
+      .status-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); font-size: 12px; letter-spacing: 0.08em; color: #cfe8ff; backdrop-filter: blur(12px); }
+      .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #3ff5b3; box-shadow: 0 0 8px #3ff5b3; }
+      relight-card#heroCard { width: min(370px, 84vw); --relight-aspect: {{ASPECT}}; --relight-radius: 20px; }
+      .hints { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; font-size: 12px; color: var(--text-muted); }
+      .hint-chip { padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); }
+      .dock { width: fit-content; max-width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 10px 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); backdrop-filter: blur(16px); box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45); z-index: 5; }
+      .dock-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+      .dock-sep { width: 1px; height: 22px; background: rgba(160, 205, 255, 0.18); margin: 0 2px; }
+      .btn { appearance: none; border: 1px solid rgba(145, 200, 255, 0.2); background: rgba(255, 255, 255, 0.04); color: var(--text-main); padding: 7px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 500; cursor: pointer; transition: background 0.16s ease, border-color 0.16s ease; white-space: nowrap; }
+      .btn:hover { background: rgba(60, 232, 255, 0.14); border-color: rgba(60, 232, 255, 0.5); }
+      .btn.active { background: rgba(60, 232, 255, 0.2); border-color: var(--brand-color); color: #fff; box-shadow: 0 0 14px rgba(60, 232, 255, 0.25); }
+      .btn-primary { background: linear-gradient(135deg, rgba(60, 232, 255, 0.28), rgba(75, 130, 255, 0.34)); border-color: rgba(60, 232, 255, 0.65); font-weight: 600; }
+      .btn-accent { background: linear-gradient(135deg, rgba(255, 107, 61, 0.26), rgba(255, 165, 80, 0.22)); border-color: rgba(255, 128, 82, 0.55); }
+      .drawer { position: fixed; top: 76px; right: 20px; width: min(330px, calc(100vw - 40px)); max-height: calc(100vh - 110px); overflow-y: auto; padding: 16px; border-radius: 18px; background: var(--surface-strong); border: 1px solid var(--border); backdrop-filter: blur(18px); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); z-index: 20; display: flex; flex-direction: column; gap: 14px; transition: opacity 0.2s ease, transform 0.2s ease; }
+      .drawer.hidden { opacity: 0; pointer-events: none; transform: translateX(16px); }
+      .drawer-section { display: flex; flex-direction: column; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid rgba(150, 200, 255, 0.12); }
+      .drawer-section:last-child { padding-bottom: 0; border-bottom: none; }
+      .section-label { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
+      .pill-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+      .slider-row { display: flex; flex-direction: column; gap: 4px; }
+      .slider-head { display: flex; justify-content: space-between; font-size: 12px; color: #d6e8ff; }
+      .slider-head output { color: var(--brand-color); font-variant-numeric: tabular-nums; }
+      input[type="range"] { width: 100%; cursor: pointer; }
+      .toast { position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%) translateY(10px); padding: 8px 16px; border-radius: 999px; background: rgba(12, 24, 46, 0.94); border: 1px solid rgba(60, 232, 255, 0.5); color: #eaf6ff; font-size: 12.5px; opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; z-index: 30; }
+      .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="top-bar">
+        <div class="brand">
+          <div class="brand-kicker"><span class="pulse-dot"></span><span>CUSTOM 3D G-BUFFER COLLECTIBLE</span></div>
+          <h1>{{TITLE}}</h1>
+          <p>{{SUBTITLE}}</p>
+        </div>
+        <div class="top-actions">
+          <button class="btn" id="toggleDrawerBtn" type="button" aria-expanded="false">⚙ 打光台与材质参数</button>
+          <button class="btn btn-accent" id="exportHtmlBtn" type="button">⬇ 导出单文件离线版 (.html)</button>
+        </div>
+      </header>
+
+      <main class="stage">
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          <span id="statusText">3D RELIT HOLO · POM 24+5 · GGX PBR</span>
+        </div>
+
+        <relight-card
+          id="heroCard"
+          src="{{GBUFFER_SRC}}"
+          {{BACK_ATTR}}
+          render-style="{{RENDER_STYLE}}"
+          foil-mode="{{FOIL_MODE}}"
+          depth="{{DEPTH}}"
+          normal-scale="{{NORMAL_SCALE}}"
+          light-intensity="{{LIGHT_INTENSITY}}"
+          light-color="{{LIGHT_COLOR}}"
+          rim-color="{{RIM_COLOR}}"
+          metallic="{{METALLIC}}"
+          shadow="{{SHADOW}}"
+          foil="{{FOIL}}"
+          etch="{{ETCH}}"
+          tilt-max="28"
+          gyro
+        ></relight-card>
+
+        <div class="hints">
+          <span class="hint-chip">拖拽 360° 翻转查看卡背</span>
+          <span class="hint-chip">按住 Alt 或按 L 开启 2.4× 微距放大镜</span>
+          <span class="hint-chip">双击或按 R 复原 · 空格觉醒动画</span>
+        </div>
+      </main>
+
+      <nav class="dock" aria-label="卡牌控制栏">
+        <button class="btn btn-primary" id="awakenBtn" type="button">✦ 2D→3D 觉醒演示</button>
+        <div class="dock-sep"></div>
+        <div class="dock-group" id="debugGroup">
+          <button class="btn active" data-debug="final" type="button">3D 闪卡</button>
+          <button class="btn" data-debug="compare" type="button">◐ 分屏对比</button>
+          <button class="btn" data-debug="albedo" type="button">2D 原图</button>
+          <button class="btn" data-debug="clay" type="button">白模打光</button>
+          <button class="btn" data-debug="quad" type="button">2×2 原表</button>
+          <button class="btn" data-debug="depth" type="button">Depth</button>
+          <button class="btn" data-debug="normal" type="button">Normal</button>
+          <button class="btn" data-debug="mask" type="button">Mask</button>
+        </div>
+        <div class="dock-sep"></div>
+        <div class="dock-group">
+          <button class="btn" id="flipBtn" type="button">翻转卡背</button>
+          <button class="btn" id="turntableBtn" type="button">360° 自转</button>
+          <button class="btn" id="floatBtn" type="button">微摆</button>
+          <button class="btn" id="loupeBtn" type="button">🔍 微距</button>
+          <button class="btn" id="resetBtn" type="button">↺ 复原</button>
+        </div>
+      </nav>
+    </div>
+
+    <aside class="drawer hidden" id="drawer" aria-label="打光台与材质参数">
+      <div class="drawer-section">
+        <div class="section-label">全息镀膜工艺 (Foil Mode)</div>
+        <div class="pill-grid" id="foilGroup">
+          <button class="btn" data-foil="prism" type="button">幻彩棱镜</button>
+          <button class="btn" data-foil="etch" type="button">SAR 纹理闪</button>
+          <button class="btn" data-foil="cosmos" type="button">星尘圆斑</button>
+          <button class="btn" data-foil="gold" type="button">24K 鎏金</button>
+          <button class="btn" data-foil="pbr" type="button">纯物理 PBR</button>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="section-label">着色风格 (Render Style)</div>
+        <div class="pill-grid" id="styleGroup">
+          <button class="btn" data-style="dramatic" type="button">暗黑鎏金 (Dramatic)</button>
+          <button class="btn" data-style="fineart" type="button">清透原画 (Fine Art)</button>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="section-label">氛围灯光主题</div>
+        <div class="pill-grid" id="lightPresetGroup">
+          <button class="btn" data-light="#eaf4ff" data-rim="#3ce8ff" type="button">轨道冰蓝</button>
+          <button class="btn" data-light="#f0e8ff" data-rim="#c06bff" type="button">星芒霓虹</button>
+          <button class="btn" data-light="#fff2d6" data-rim="#ff7d47" type="button">日珥炽金</button>
+          <button class="btn" data-light="#ffffff" data-rim="#b8dcff" type="button">棚拍纯白</button>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="section-label">精细物理参数</div>
+        <div class="slider-row"><div class="slider-head"><label for="slDepth">裸眼 3D 纵深 (Depth)</label><output id="outDepth">{{DEPTH}}</output></div><input id="slDepth" type="range" min="0.02" max="0.11" step="0.002" value="{{DEPTH}}" /></div>
+        <div class="slider-row"><div class="slider-head"><label for="slNormal">法线立体凹凸 (Normal)</label><output id="outNormal">{{NORMAL_SCALE}}</output></div><input id="slNormal" type="range" min="0.5" max="2.0" step="0.02" value="{{NORMAL_SCALE}}" /></div>
+        <div class="slider-row"><div class="slider-head"><label for="slLight">聚光灯照度 (Light)</label><output id="outLight">{{LIGHT_INTENSITY}}</output></div><input id="slLight" type="range" min="0.6" max="1.8" step="0.02" value="{{LIGHT_INTENSITY}}" /></div>
+        <div class="slider-row"><div class="slider-head"><label for="slMetal">金属高光 (Metallic)</label><output id="outMetal">{{METALLIC}}</output></div><input id="slMetal" type="range" min="0" max="1.4" step="0.02" value="{{METALLIC}}" /></div>
+        <div class="slider-row"><div class="slider-head"><label for="slFoil">全息镭射强度 (Foil)</label><output id="outFoil">{{FOIL}}</output></div><input id="slFoil" type="range" min="0" max="1.3" step="0.02" value="{{FOIL}}" /></div>
+        <div class="slider-row"><div class="slider-head"><label for="slEtch">SAR 微蚀刻纹理 (Etch)</label><output id="outEtch">{{ETCH}}</output></div><input id="slEtch" type="range" min="0" max="0.8" step="0.02" value="{{ETCH}}" /></div>
+        <div class="slider-row"><div class="slider-head"><label for="slShadow">浮雕自阴影 (Shadow)</label><output id="outShadow">{{SHADOW}}</output></div><input id="slShadow" type="range" min="0" max="0.9" step="0.02" value="{{SHADOW}}" /></div>
+      </div>
+    </aside>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script type="module">
+      import './relight-card.js';
+
+      const card = document.getElementById('heroCard');
+      const statusText = document.getElementById('statusText');
+      const drawer = document.getElementById('drawer');
+      const toggleDrawerBtn = document.getElementById('toggleDrawerBtn');
+      const flipBtn = document.getElementById('flipBtn');
+      const turntableBtn = document.getElementById('turntableBtn');
+      const floatBtn = document.getElementById('floatBtn');
+      const loupeBtn = document.getElementById('loupeBtn');
+      const toast = document.getElementById('toast');
+
+      let toastTimer = null;
+      const showToast = (msg) => {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+      };
+
+      const DEBUG_LABELS = {
+        final: '3D RELIT HOLO · POM 24+5 · GGX PBR',
+        compare: '2D ∣ 3D 实时分屏对比 · 移动鼠标拖动分界线',
+        albedo: 'FLAT 2D ORIGINAL · 原始平面高清插画',
+        clay: 'CLAY SCULPT · 纯法线与浮雕阴影物理验真',
+        quad: '2×2 G-BUFFER ATLAS · Albedo / Depth / Normal / Mask',
+        depth: 'METRIC DEPTH MAP · 边缘防撕裂平滑深度通道',
+        normal: 'TANGENT 3D NORMAL · OpenGL 切线空间法线通道',
+        mask: 'SUBJECT & FOIL MASK · 前景主体遮罩',
+      };
+
+      document.querySelectorAll('#foilGroup .btn').forEach((b) => b.classList.toggle('active', b.dataset.foil === card.getAttribute('foil-mode')));
+      document.querySelectorAll('#styleGroup .btn').forEach((b) => b.classList.toggle('active', b.dataset.style === card.getAttribute('render-style')));
+
+      document.getElementById('debugGroup').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-debug]');
+        if (!btn) return;
+        card.setAttribute('debug-mode', btn.dataset.debug);
+        document.querySelectorAll('#debugGroup .btn').forEach((b) => b.classList.toggle('active', b === btn));
+        statusText.textContent = DEBUG_LABELS[btn.dataset.debug] || DEBUG_LABELS.final;
+      });
+
+      document.getElementById('foilGroup').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-foil]');
+        if (!btn) return;
+        card.setAttribute('foil-mode', btn.dataset.foil);
+        document.querySelectorAll('#foilGroup .btn').forEach((b) => b.classList.toggle('active', b === btn));
+        const etchSlider = document.getElementById('slEtch');
+        const nextEtch = btn.dataset.foil === 'etch' ? '0.38' : '0';
+        etchSlider.value = nextEtch;
+        document.getElementById('outEtch').textContent = Number(nextEtch).toFixed(2);
+        card.setAttribute('etch', nextEtch);
+        syncSliderFallback(etchSlider);
+        showToast(`已切换全息镀膜：${btn.textContent}`);
+      });
+
+      document.getElementById('styleGroup').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-style]');
+        if (!btn) return;
+        card.setAttribute('render-style', btn.dataset.style);
+        document.querySelectorAll('#styleGroup .btn').forEach((b) => b.classList.toggle('active', b === btn));
+        showToast(`已切换着色风格：${btn.textContent}`);
+      });
+
+      document.getElementById('lightPresetGroup').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-light]');
+        if (!btn) return;
+        card.setAttribute('light-color', btn.dataset.light);
+        card.setAttribute('rim-color', btn.dataset.rim);
+        document.querySelectorAll('#lightPresetGroup .btn').forEach((b) => b.classList.toggle('active', b === btn));
+        showToast(`已切换灯光氛围：${btn.textContent}`);
+      });
+
+      const sliderBindings = [
+        ['slDepth', 'outDepth', 'depth', 3],
+        ['slNormal', 'outNormal', 'normal-scale', 2],
+        ['slLight', 'outLight', 'light-intensity', 2],
+        ['slMetal', 'outMetal', 'metallic', 2],
+        ['slFoil', 'outFoil', 'foil', 2],
+        ['slEtch', 'outEtch', 'etch', 2],
+        ['slShadow', 'outShadow', 'shadow', 2],
+      ];
+
+      function syncSliderFallback(el) {
+        if (!CSS.supports('accent-color', 'auto')) {
+          const pct = ((Number(el.value) - Number(el.min)) / (Number(el.max) - Number(el.min))) * 100;
+          el.style.setProperty('--progress', `${pct}%`);
+        }
+      }
+
+      sliderBindings.forEach(([id, outId, attr, digits]) => {
+        const input = document.getElementById(id);
+        const out = document.getElementById(outId);
+        syncSliderFallback(input);
+        input.addEventListener('input', () => {
+          out.textContent = Number(input.value).toFixed(digits);
+          card.setAttribute(attr, input.value);
+          syncSliderFallback(input);
+        });
+      });
+
+      toggleDrawerBtn.addEventListener('click', () => {
+        const isHidden = drawer.classList.toggle('hidden');
+        toggleDrawerBtn.classList.toggle('active', !isHidden);
+        toggleDrawerBtn.setAttribute('aria-expanded', String(!isHidden));
+      });
+
+      document.getElementById('awakenBtn').addEventListener('click', () => {
+        card.setAttribute('debug-mode', 'final');
+        document.querySelectorAll('#debugGroup .btn').forEach((b) => b.classList.toggle('active', b.dataset.debug === 'final'));
+        card.showFront();
+        card.playAwakenReveal();
+        statusText.textContent = '✦ 2D → 3D 觉醒演示播放中…';
+      });
+
+      flipBtn.addEventListener('click', () => card.flip());
+      card.addEventListener('facechange', (e) => {
+        const showingBack = Boolean(e.detail?.showingBack);
+        flipBtn.textContent = showingBack ? '翻回正面' : '翻转卡背';
+        flipBtn.classList.toggle('active', showingBack);
+        statusText.textContent = showingBack ? 'COLLECTOR CARD BACK · 实体全息卡背' : DEBUG_LABELS[card.getAttribute('debug-mode') || 'final'];
+      });
+
+      turntableBtn.addEventListener('click', () => {
+        const active = card.getAttribute('spin-mode') === 'turntable';
+        card.setAttribute('spin-mode', active ? 'none' : 'turntable');
+        turntableBtn.classList.toggle('active', !active);
+        if (!active) floatBtn.classList.remove('active');
+      });
+
+      floatBtn.addEventListener('click', () => {
+        const active = card.getAttribute('spin-mode') === 'float';
+        card.setAttribute('spin-mode', active ? 'none' : 'float');
+        floatBtn.classList.toggle('active', !active);
+        if (!active) turntableBtn.classList.remove('active');
+      });
+
+      loupeBtn.addEventListener('click', () => {
+        const next = !card.hasAttribute('loupe');
+        card.toggleLoupe(next);
+        loupeBtn.classList.toggle('active', next);
+        showToast(next ? '已开启 2.4× 光学微距放大镜' : '已关闭微距放大镜');
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        card.setAttribute('spin-mode', 'none');
+        turntableBtn.classList.remove('active');
+        floatBtn.classList.remove('active');
+        card.resetView();
+        showToast('已复原视角');
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT') return;
+        if (e.code === 'Space') { e.preventDefault(); document.getElementById('awakenBtn').click(); }
+        else if (e.key === 'f' || e.key === 'F') card.flip();
+        else if (e.key === 'l' || e.key === 'L') loupeBtn.click();
+        else if (e.key === 'r' || e.key === 'R') document.getElementById('resetBtn').click();
+      });
+
+      async function fetchAsDataUrl(url) {
+        const resp = await fetch(url);
+        const blob = await resp.blob();
+        return await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+      }
+
+      document.getElementById('exportHtmlBtn').addEventListener('click', async () => {
+        showToast('正在打包单文件离线 3D 闪卡…');
+        try {
+          const backSrc = card.getAttribute('back-src');
+          const tasks = [
+            fetch('./relight-card.js').then((r) => r.text()),
+            fetchAsDataUrl(card.getAttribute('src')),
+          ];
+          if (backSrc) tasks.push(fetchAsDataUrl(backSrc));
+          const [jsCode, frontDataUrl, backDataUrl] = await Promise.all(tasks);
+          const safeJs = jsCode.replace(/<\/script/gi, '<\\/script');
+          const backAttr = backDataUrl
+            ? `back-src="${backDataUrl}"`
+            : `back-style="${card.getAttribute('back-style') || 'gemini'}"`;
+          const attrs = [
+            'render-style', 'foil-mode', 'depth', 'normal-scale', 'light-intensity',
+            'light-color', 'rim-color', 'metallic', 'shadow', 'foil', 'etch', 'tilt-max',
+          ].map((a) => `${a}="${card.getAttribute(a) || ''}"`).join('\n      ');
+
+          const html = `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>{{TITLE}} — Offline 3D Card</title><style>html,body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#0e1b38,#050914 70%);color:#edf5ff;font-family:system-ui,sans-serif;}.wrap{display:flex;flex-direction:column;align-items:center;gap:16px;padding:24px;}relight-card{width:min(380px,86vw);--relight-aspect:{{ASPECT}};--relight-radius:20px;}.bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}button{border:1px solid rgba(60,232,255,.45);background:rgba(12,24,46,.85);color:#edf5ff;padding:8px 14px;border-radius:10px;cursor:pointer;font-size:13px;}button:hover{background:rgba(60,232,255,.22);}</style></head><body><div class="wrap"><relight-card id="card" src="${frontDataUrl}" ${backAttr} ${attrs} gyro></relight-card><div class="bar"><button onclick="card.playAwakenReveal()">✦ 2D→3D 觉醒</button><button onclick="card.flip()">翻转卡背</button><button onclick="card.setAttribute('spin-mode',card.getAttribute('spin-mode')==='turntable'?'none':'turntable')">360° 自转</button><button onclick="card.toggleLoupe()">🔍 微距</button><button onclick="card.resetView()">↺ 复原</button></div></div><script type="module">${safeJs}<\/script></body></html>`;
+          const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'custom-3d-relight-card.html';
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+          showToast('已导出单文件离线闪卡 custom-3d-relight-card.html');
+        } catch (err) {
+          console.error(err);
+          showToast('导出失败，请在本地服务器模式下重试');
+        }
+      });
+    </script>
+  </body>
+</html>

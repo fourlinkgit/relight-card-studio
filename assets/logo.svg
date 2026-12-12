@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="slabBg" x1="18%" y1="10%" x2="85%" y2="92%">
+      <stop offset="0%" stop-color="#142347" />
+      <stop offset="55%" stop-color="#0B1328" />
+      <stop offset="100%" stop-color="#191B3A" />
+    </linearGradient>
+    <linearGradient id="holoBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4CF2FF" />
+      <stop offset="48%" stop-color="#9B7BFF" />
+      <stop offset="100%" stop-color="#FF785A" />
+    </linearGradient>
+    <linearGradient id="prismBeam" x1="15%" y1="15%" x2="88%" y2="85%">
+      <stop offset="0%" stop-color="#5CF7FF" stop-opacity="0.95" />
+      <stop offset="52%" stop-color="#D29BFF" stop-opacity="0.92" />
+      <stop offset="100%" stop-color="#FFE082" stop-opacity="0.95" />
+    </linearGradient>
+  </defs>
+
+  <!-- Outer 10% breathing margin baked in; high-contrast card slab readable on both light and dark themes -->
+  <g transform="rotate(-7 64 64)">
+    <!-- Back slab shadow/edge for 3D thickness -->
+    <rect x="31" y="16" width="70" height="98" rx="12" fill="#2A3E6D" stroke="#4CF2FF" stroke-opacity="0.55" stroke-width="2" />
+    <!-- Front holographic slab -->
+    <rect x="26" y="14" width="70" height="98" rx="12" fill="url(#slabBg)" stroke="url(#holoBorder)" stroke-width="4" />
+
+    <!-- Diagonal holographic sheen band -->
+    <path d="M30 42 L82 18 L92 18 L92 31 L30 62 Z" fill="url(#prismBeam)" opacity="0.22" />
+    <path d="M30 78 L92 48 L92 60 L30 90 Z" fill="url(#prismBeam)" opacity="0.16" />
+
+    <!-- Central 4-point star / 3D light prism core -->
+    <path d="M61 36 L67 54 L85 60 L67 66 L61 84 L55 66 L37 60 L55 54 Z" fill="url(#prismBeam)" />
+    <circle cx="61" cy="60" r="5" fill="#FFFFFF" />
+
+    <!-- Accent corner ticks -->
+    <line x1="36" y1="24" x2="46" y2="24" stroke="#5CF7FF" stroke-width="2.5" stroke-linecap="round" />
+    <line x1="76" y1="102" x2="86" y2="102" stroke="#FF8B64" stroke-width="2.5" stroke-linecap="round" />
+  </g>
+</svg>

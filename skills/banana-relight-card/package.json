@@ -1,0 +1,19 @@
+{
+  "name": "banana-relight-card",
+  "version": "1.0.0",
+  "description": "Single-image Gemini Nano Banana 3 2x2 G-Buffer to naked-eye 3D POM parallax, physical GGX relighting & holographic foil <relight-card> Web Component and Agent Skill.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/BlacksoilShi/banana-relight-card.git"
+  },
+  "homepage": "https://potebo.com/skills/banana-relight-card/",
+  "scripts": {
+    "process": "node scripts/process-gbuffer.mjs",
+    "serve": "python3 -m http.server 5179"
+  },
+  "dependencies": {
+    "sharp": "^0.35.6"
+  }
+}
